@@ -66,11 +66,11 @@ class AgentsTest extends TestCase
         $this->assertFalse($agent->is_admin);
         Mail::assertSent(AgentVerifyEmail::class, fn ($m) => $m->hasTo('ola@example.com'));
 
-        // ** Konto agenta nie daje dostępu do panelu admina
-        $this->get('/admin')->assertForbidden();
+        // ** Konto agenta nie daje dostępu do panelu admina (wylogowanie, bez 403)
+        $this->get('/admin')->assertRedirect('/admin/login');
+        $this->assertGuest();
 
         // ** Link z maila działa bez logowania
-        auth()->logout();
         $this->get($agent->agentVerificationUrl())->assertRedirect(route('login'));
         $this->assertTrue($agent->fresh()->isActiveAgent());
     }
@@ -90,6 +90,20 @@ class AgentsTest extends TestCase
         $this->post('/login', ['email' => $agent->email, 'password' => 'Haslo1234'])->assertRedirect('/dashboard');
         $this->get('/dashboard')->assertRedirect(route('agent.panel'));
         $this->get(route('agent.panel'))->assertOk()->assertSee('Obszary działania');
+    }
+
+    // ** Agent wchodzący na /admin - wylogowanie i logowanie panelu zamiast 403
+    public function test_agent_w_panelu_admina_zostaje_wylogowany_zamiast_403(): void
+    {
+        $this->actingAs($this->agent());
+
+        $this->get('/admin')->assertRedirect('/admin/login');
+        $this->assertGuest();
+        $this->get('/admin/login')->assertOk()->assertSee('To konto nie ma dostępu do panelu');
+
+        // Konto panelu dalej wchodzi normalnie
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->get('/admin')->assertOk();
     }
 
     public function test_agent_zarzadza_obszarami_tylko_swoimi(): void

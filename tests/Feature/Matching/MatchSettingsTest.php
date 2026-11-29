@@ -59,7 +59,8 @@ class MatchSettingsTest extends TestCase
 
     public function test_strona_tylko_dla_admina(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => false]))
+        // ** Moderator wchodzi do panelu, ale tej strony nie widzi
+        $this->actingAs(User::factory()->create(['is_admin' => false, 'is_moderator' => true]))
             ->get('/admin/dopasowanie-ai')
             ->assertForbidden();
 

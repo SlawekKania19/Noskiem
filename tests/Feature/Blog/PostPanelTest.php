@@ -74,7 +74,8 @@ class PostPanelTest extends TestCase
         $user = User::factory()->create();
 
         $this->assertFalse(PostResource::canViewAny());
-        $this->actingAs($user)->get('/admin/posts')->assertForbidden();
+        // ** Konto bez roli w panelu - wylogowanie i powrót do logowania zamiast 403
+        $this->actingAs($user)->get('/admin/posts')->assertRedirect('/admin/login');
     }
 
     public function test_typing_the_title_auto_fills_the_slug_on_create(): void
