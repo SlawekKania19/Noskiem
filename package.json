@@ -11,12 +11,12 @@
         "@tailwindcss/postcss": "^4.3.5",
         "@tailwindcss/typography": "^0.5.20",
         "@tailwindcss/vite": "^4.3.5",
-        "alpinejs": "^3.17.5",
-        "concurrently": "^10.0.7",
+        "alpinejs": "^3.17.6",
+        "concurrently": "^10.1.0",
         "laravel-vite-plugin": "^3.2",
-        "postcss": "^8.5.33",
+        "postcss": "^8.5.34",
         "tailwindcss": "^4.3.2",
-        "vite": "^8.3.8"
+        "vite": "^8.4.1"
     },
     "dependencies": {
         "leaflet": "^1.9.4"
